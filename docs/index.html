@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src https://base-rpc.publicnode.com https://mainnet.base.org; img-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="description" content="Read-only checker for two-leg DEX quotes on Base. Inspect exit liquidity, costs and the exact block without connecting a wallet.">
+<title>Arb Proof — DEX quote inspector</title>
+<link rel="stylesheet" href="./site.css">
+<script type="module" src="./app.mjs"></script>
+</head>
+<body>
+<main>
+  <header class="top">
+    <div><p class="eyebrow">BASE MAINNET / READ ONLY</p><h1>Arb Proof<span>.</span></h1></div>
+    <a href="https://github.com/Ivan123451/arb-proof" rel="noreferrer">Source &amp; methodology ↗</a>
+  </header>
+  <p class="lead">Check what comes back when you buy a token on one DEX and quote the sale on the other.</p>
+  <div class="layout">
+    <section aria-labelledby="inputs-title" class="panel">
+      <h2 id="inputs-title">01 <span>Trade inputs</span></h2>
+      <p class="muted">Base · Native USDC · Uniswap V3 ↔ Aerodrome Classic</p>
+      <form id="quote" autocomplete="off">
+        <label for="token">Token contract on Base</label>
+        <input id="token" name="token" class="mono" placeholder="0x…" required spellcheck="false" autocapitalize="off" pattern="0[xX][a-fA-F0-9]{40}">
+        <small>Contract address only. Never enter a wallet key or seed phrase.</small>
+        <div class="fields">
+          <div><label for="amount">Starting USDC</label><input id="amount" name="amount" inputmode="decimal" maxlength="48" required value="100"></div>
+          <div><label for="gas">Total network cost (USDC)</label><input id="gas" name="gas" inputmode="decimal" maxlength="48" placeholder="Enter an estimate"></div>
+          <div><label for="other">Other costs (USDC)</label><input id="other" name="other" inputmode="decimal" maxlength="48" required value="0"></div>
+          <div><label for="buffer">Exit buffer (%)</label><input id="buffer" name="buffer" inputmode="decimal" maxlength="6" required value="0.5"></div>
+        </div>
+        <small>Network cost should cover both legs, approvals if needed and Base L1 data fees. Leave it blank for quotes without a net estimate. The exit buffer is applied once to the USDC received.</small>
+        <label for="endpoint">Public RPC</label>
+        <select id="endpoint" name="endpoint"><option value="https://base-rpc.publicnode.com">PublicNode</option><option value="https://mainnet.base.org">Base public RPC</option></select>
+        <div class="actions"><button id="run" type="submit" disabled>Check round trip</button><button id="example" type="button" class="secondary" disabled>Load WETH example</button></div>
+      </form>
+      <noscript><p>JavaScript is required to query Base.</p></noscript>
+    </section>
+    <section aria-labelledby="results-title" class="panel results">
+      <h2 id="results-title">02 <span>Quote evidence</span></h2>
+      <p class="muted" id="status" role="status" aria-live="polite">No quotes yet. Enter a contract or load the example.</p>
+      <div id="results" aria-busy="false"></div>
+      <button id="export" type="button" class="secondary" hidden>Download JSON</button>
+    </section>
+  </div>
+  <footer><strong>Quotes ≠ execution.</strong> Results do not check actual token transfers, sell restrictions, wallet balances, approval state, MEV or atomic execution. DEX fees and price impact are embedded in pool quotes. Your contract address and amounts are sent to the selected RPC; this site does not store them or connect a wallet.</footer>
+</main>
+</body>
+</html>
