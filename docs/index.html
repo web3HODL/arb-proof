@@ -20,7 +20,7 @@
   <div class="layout">
     <section aria-labelledby="inputs-title" class="panel">
       <h2 id="inputs-title">01 <span>Trade inputs</span></h2>
-      <p class="muted">Base · Native USDC · Uniswap V3 ↔ Aerodrome Classic</p>
+      <p class="muted">Base · Native USDC · Compare selected DEXs</p>
       <form id="quote" autocomplete="off">
         <label for="token">Token contract on Base</label>
         <input id="token" name="token" class="mono" placeholder="0x…" required spellcheck="false" autocapitalize="off" pattern="0[xX][a-fA-F0-9]{40}">
@@ -32,6 +32,7 @@
           <div><label for="buffer">Exit buffer (%)</label><input id="buffer" name="buffer" inputmode="decimal" maxlength="6" required value="0.5"></div>
         </div>
         <small>Network cost should cover both legs, approvals if needed and Base L1 data fees. Leave it blank for quotes without a net estimate. The exit buffer is applied once to the USDC received.</small>
+        <fieldset><legend>DEXs on Base</legend><div class="venue-list" id="venues"></div><small>Select at least two route venues. Hanji and Kipseli are evidence only. Network cost must also cover any required ETH wrapping or unwrapping.</small></fieldset>
         <label for="endpoint">Public RPC</label>
         <select id="endpoint" name="endpoint"><option value="https://base-rpc.publicnode.com">PublicNode</option><option value="https://mainnet.base.org">Base public RPC</option></select>
         <div class="actions"><button id="run" type="submit" disabled>Check round trip</button><button id="example" type="button" class="secondary" disabled>Load WETH example</button></div>
