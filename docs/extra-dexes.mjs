@@ -58,7 +58,10 @@ export async function fetchSpecial(venue,from,to,amount,call) {
     const [t0,t1]=(await Promise.all(['0x0dfe1681','0xd21220a7'].map(data=>call(pool,data)))).map(result=>address(decode(result,1)[0]));
     const forward=t0===from&&t1===to;
     if(!forward&&!(t1===from&&t0===to)) throw Error('Pool identity mismatch.');
-    const deltas=decode(await call(pool,'0x5d41514b'+w(forward?1:0)+w(amount)+w(forward?LOW:HIGH)),5).slice(0,2).map(x=>BigInt.asIntN(256,x));
+    const [raw0,raw1,sqrt,rawTick,liquidity]=decode(await call(pool,'0x5d41514b'+w(forward?1:0)+w(amount)+w(forward?LOW:HIGH)),5);
+    const tick=BigInt.asIntN(24,rawTick);
+    if(sqrt<LOW||sqrt>HIGH||sqrt>=1n<<160n||BigInt.asUintN(256,tick)!==rawTick||liquidity>U128) throw Error('Invalid post-swap state.');
+    const deltas=[raw0,raw1].map(x=>BigInt.asIntN(256,x));
     const [spent,out]=forward?deltas:[deltas[1],deltas[0]];
     if(spent===0n&&out===0n) return s('zero_output',{pool});
     if(spent!==amount||out>=0n) return s('unknown',{pool,reason:'Swap did not consume full input.'});

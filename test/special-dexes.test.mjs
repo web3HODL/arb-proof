@@ -8,7 +8,7 @@ const SOLID='0x70fe4a44ea505cfa3a57b95cf2862d4fd5f0f687';
 const word=n=>BigInt.asUintN(256,BigInt(n)).toString(16).padStart(64,'0');
 const pack=(...n)=>'0x'+n.map(word).join('');
 const now=()=>1700000010000;
-function provider({partial=false,badPrice=false}={}) {
+function provider({partial=false,badPrice=false,badSolidPrice=false,badSolidTick=false,badSolidLiquidity=false}={}) {
   return async(method,args)=>{
     if(method==='eth_chainId') return '0x2105';
     if(method==='eth_getBlockByNumber') return {number:'0x123',hash:'0x'+'ab'.repeat(32),timestamp:'0x6553f100'};
@@ -26,7 +26,8 @@ function provider({partial=false,badPrice=false}={}) {
     if(to===P&&selector==='0xd21220a7')return pack(USDC);
     if(to===P&&selector==='0x5d41514b'){
       const a=BigInt('0x'+data.slice(74,138));
-      return data.slice(10,74)===word(1)?pack(a,-1000100,1n<<96n,0,100):pack(-11,a,1n<<96n,0,100);
+      const state=[badSolidPrice?0:1n<<96n,badSolidTick?1n<<24n:0,badSolidLiquidity?1n<<128n:100];
+      return data.slice(10,74)===word(1)?pack(a,-1000100,...state):pack(-11,a,...state);
     }
     throw Error('unexpected');
   };
@@ -53,4 +54,12 @@ test('malformed post-swap price cannot be ranked',async()=>{
   const r=await inspect({...opts,send:provider({badPrice:true})});
   assert.equal(r.directions[0].buy,null);
   assert.equal(r.directions[1].sell,null);
+});
+test('malformed Solidly post-swap state cannot be ranked',async t=>{
+  for(const name of ['badSolidPrice','badSolidTick','badSolidLiquidity']) await t.test(name,async()=>{
+    const r=await inspect({...opts,send:provider({[name]:true})});
+    assert.equal(r.directions[0].sell,null);
+    assert.equal(r.directions[1].buy,null);
+    assert.ok(r.directions.flatMap(x=>x.coverage).filter(x=>x.venue==='Solidly V3').every(x=>x.state!=='quoted'));
+  });
 });
